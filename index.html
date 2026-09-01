@@ -76,31 +76,7 @@
   }
   </script>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand:   { DEFAULT: '#0e7490', light: '#22d3ee', dark: '#0c4a6e' },
-            accent:  { DEFAULT: '#0f766e', light: '#2dd4bf' },
-            surface: { DEFAULT: '#0a0f1e', card: '#0d1629', border: '#1e2d47' }
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
-          },
-          animation: {
-            'fade-up':    'fadeUp 0.7s ease forwards',
-            'pulse-slow': 'pulse 4s cubic-bezier(0.4,0,0.6,1) infinite'
-          },
-          keyframes: {
-            fadeUp: { '0%': { opacity: 0, transform: 'translateY(24px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } }
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="output.css" />
 
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5H6WBPYTL7"></script>
@@ -118,32 +94,6 @@
   <!-- Content data — edit this file to update the website -->
   <script src="content.js"></script>
 
-  <style>
-    * { box-sizing: border-box; }
-    html { background: #0a0f1e; }
-    .gradient-text      { background: linear-gradient(135deg,#22d3ee 0%,#2dd4bf 50%,#38bdf8 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
-    .gradient-text-gold { background: linear-gradient(135deg,#fbbf24 0%,#f59e0b 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
-    .glow    { box-shadow: 0 0 50px rgba(14,116,144,0.2); }
-    .glow-sm { box-shadow: 0 0 20px rgba(14,116,144,0.12); }
-    .card-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
-    .card-hover:hover { transform: translateY(-5px); box-shadow: 0 24px 60px rgba(14,116,144,0.22); }
-    .nav-link { position: relative; }
-    .nav-link::after { content:''; position:absolute; bottom:-2px; left:0; width:0; height:2px; background:#22d3ee; transition:width 0.3s ease; }
-    .nav-link:hover::after { width:100%; }
-    .skill-bar { transition: width 1.3s cubic-bezier(0.4,0,0.2,1); }
-    .blob { filter:blur(90px); opacity:0.1; border-radius:9999px; position:absolute; pointer-events:none; }
-    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
-    .float { animation: float 6s ease-in-out infinite; }
-    .cert-badge { background: linear-gradient(135deg,rgba(14,116,144,0.15),rgba(15,118,110,0.1)); border: 1px solid rgba(34,211,238,0.2); }
-    .timeline-dot  { width:12px; height:12px; border-radius:50%; background:#22d3ee; flex-shrink:0; margin-top:5px; box-shadow:0 0 10px rgba(34,211,238,0.5); }
-    .timeline-line { width:2px; background:linear-gradient(180deg,#22d3ee,transparent); flex-shrink:0; margin-left:5px; }
-    .reveal { opacity:0; transform:translateY(32px); transition:opacity 0.7s ease, transform 0.7s ease; }
-    .reveal.visible { opacity:1; transform:translateY(0); }
-    .reveal-delay-1 { transition-delay:0.1s; }
-    .reveal-delay-2 { transition-delay:0.2s; }
-    .reveal-delay-3 { transition-delay:0.3s; }
-    .photo-ring { background:conic-gradient(from 0deg,#22d3ee,#2dd4bf,#38bdf8,#0e7490,#22d3ee); padding:3px; border-radius:50%; }
-  </style>
 </head>
 <body class="bg-surface text-slate-200 font-sans antialiased">
 
