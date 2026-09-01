@@ -1,0 +1,489 @@
+<title>Project Risk Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* Deliberately dark — all colors painted explicitly */
+  :root {
+    --bg:     #070c18;
+    --surf:   #0b1120;
+    --surf2:  #0f172a;
+    --bdr:    #1a2640;
+    --bdr2:   #253550;
+    --text:   #dde5f0;
+    --muted:  #8899b0;
+    --dim:    #526070;
+    --accent: #22d3ee;
+    --adim:   rgba(34,211,238,.1);
+    --abdr:   rgba(34,211,238,.2);
+    --low:    #22c55e; --lowb: rgba(34,197,94,.12);
+    --med:    #eab308; --medb: rgba(234,179,8,.12);
+    --high:   #f97316; --highb:rgba(249,115,22,.12);
+    --crit:   #ef4444; --critb:rgba(239,68,68,.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 1.55;
+    padding: 20px 16px 28px;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .hdr { text-align: center; margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--bdr); }
+  .eye { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 5px; }
+  .hdr h1 { font-size: 17px; font-weight: 700; color: var(--text); }
+  .hdr p  { font-size: 11.5px; color: var(--dim); margin-top: 3px; }
+
+  /* Layout */
+  .layout { display: grid; grid-template-columns: 260px 1fr; gap: 14px; max-width: 780px; margin: 0 auto; align-items: start; }
+  @media (max-width: 580px) { .layout { grid-template-columns: 1fr; } }
+
+  /* Panel */
+  .panel { background: var(--surf); border: 1px solid var(--bdr); border-radius: 13px; padding: 18px; }
+  .panel-eye { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: 15px; }
+
+  /* Form */
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-bottom: 5px; }
+  .field select {
+    width: 100%; background: var(--surf2); border: 1px solid var(--bdr2); border-radius: 7px;
+    color: var(--text); font-family: 'Inter', sans-serif; font-size: 12.5px;
+    padding: 8px 28px 8px 10px; appearance: none; cursor: pointer; transition: border-color .15s;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23526070' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 9px center;
+  }
+  .field select option { background: #0b1120; }
+  .field select:focus { outline: none; border-color: var(--accent); }
+
+  .btn {
+    width: 100%; margin-top: 14px; background: var(--accent); color: #070c18;
+    border: none; border-radius: 7px; font-family: 'Inter', sans-serif;
+    font-size: 13px; font-weight: 600; padding: 10px; cursor: pointer;
+    transition: opacity .15s, transform .1s; letter-spacing: .01em;
+  }
+  .btn:hover { opacity: .88; }
+  .btn:active { transform: scale(.99); }
+
+  /* Results */
+  .placeholder {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 260px; gap: 9px; opacity: .25;
+  }
+  .ph-icon { font-size: 28px; }
+  .ph-text { font-size: 11.5px; color: var(--dim); text-align: center; line-height: 1.6; }
+
+  .results { opacity: 0; transform: translateY(5px); transition: opacity .3s ease, transform .3s ease; pointer-events: none; }
+  .results.show { opacity: 1; transform: translateY(0); pointer-events: all; }
+
+  /* Overall */
+  .overall {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 15px; border-radius: 9px; margin-bottom: 16px; border: 1px solid;
+  }
+  .ov-label { font-size: 10.5px; font-weight: 500; opacity: .7; }
+  .ov-value { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600; letter-spacing: .04em; margin-top: 2px; }
+  .ov-score { font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 600; line-height: 1; }
+  .ov-score em { font-size: 12px; font-style: normal; opacity: .45; }
+
+  /* Cats */
+  .sec-eye { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: 9px; }
+  .cat { margin-bottom: 8px; }
+  .cat-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .cat-name { font-size: 11.5px; color: var(--muted); }
+  .cat-num  { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--dim); }
+  .bar-track { height: 5px; background: var(--bdr2); border-radius: 3px; overflow: hidden; }
+  .bar-fill  { height: 100%; border-radius: 3px; width: 0; transition: width .85s cubic-bezier(.4,0,.2,1); }
+
+  /* Risks */
+  .risks-wrap { margin: 15px 0; }
+  .risk-item { background: var(--surf2); border: 1px solid var(--bdr); border-radius: 9px; padding: 10px 12px; margin-bottom: 7px; }
+  .risk-head { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .risk-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: .08em;
+    text-transform: uppercase; padding: 2px 6px; border-radius: 3px; font-weight: 600;
+  }
+  .risk-cat-name { font-size: 11.5px; font-weight: 600; color: var(--text); }
+  .risk-desc   { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; line-height: 1.5; }
+  .risk-action { font-size: 11px; color: var(--accent); display: flex; gap: 5px; line-height: 1.45; }
+  .risk-action::before { content: '→'; flex-shrink: 0; }
+
+  /* Matrix */
+  .matrix-wrap { margin-top: 15px; }
+  .matrix-inner { display: flex; gap: 6px; align-items: flex-end; margin-top: 9px; }
+  .y-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 8.5px; color: var(--dim);
+    text-transform: uppercase; letter-spacing: .1em; writing-mode: vertical-rl;
+    transform: rotate(180deg); text-align: center; flex-shrink: 0;
+  }
+  .matrix-box { flex: 1; }
+  .matrix-grid {
+    position: relative; width: 100%; aspect-ratio: 1;
+    border: 1px solid var(--bdr2); border-radius: 8px; overflow: hidden; background: var(--surf2);
+  }
+  .q { position: absolute; width: 50%; height: 50%; }
+  .q-tl { top:0; left:0;  background: rgba(234,179,8,.06); }
+  .q-tr { top:0; right:0; background: rgba(239,68,68,.09); }
+  .q-bl { bottom:0; left:0;  background: rgba(34,197,94,.05); }
+  .q-br { bottom:0; right:0; background: rgba(249,115,22,.07); }
+  .matrix-grid::before { content:''; position:absolute; top:50%; left:0; right:0; height:1px; background: var(--bdr2); }
+  .matrix-grid::after  { content:''; position:absolute; left:50%; top:0; bottom:0; width:1px; background: var(--bdr2); }
+  .ql {
+    position: absolute; font-family: 'JetBrains Mono', monospace;
+    font-size: 7px; letter-spacing: .06em; text-transform: uppercase;
+    opacity: .3; padding: 3px 4px;
+  }
+  .ql-tl { top:3px; left:4px; color: var(--med); }
+  .ql-tr { top:3px; right:4px; color: var(--crit); }
+  .ql-bl { bottom:3px; left:4px; color: var(--low); }
+  .ql-br { bottom:3px; right:4px; color: var(--high); }
+
+  .dot {
+    position: absolute; width: 12px; height: 12px; border-radius: 50%;
+    transform: translate(-50%, -50%); border: 2px solid var(--surf2);
+    transition: left .65s ease, top .65s ease;
+    box-shadow: 0 0 8px currentColor;
+  }
+  .x-row { display: flex; justify-content: space-between; margin-top: 4px; }
+  .x-lbl { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* Legend */
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; justify-content: center; }
+  .leg-item { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--muted); }
+  .leg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Note */
+  .note {
+    margin-top: 13px; padding: 9px 12px;
+    background: var(--adim); border: 1px solid var(--abdr); border-radius: 7px;
+    font-size: 10.5px; color: var(--dim); line-height: 1.55;
+  }
+  .note strong { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+</style>
+
+<div class="hdr">
+  <div class="eye">IT Project Management · Risk Tool</div>
+  <h1>Project Risk Assessment</h1>
+  <p>Select project parameters to generate a structured risk profile</p>
+</div>
+
+<div class="layout">
+
+  <!-- Form -->
+  <div class="panel">
+    <div class="panel-eye">Project Parameters</div>
+
+    <div class="field">
+      <label>Project Type</label>
+      <select id="pt">
+        <option value="">— Select —</option>
+        <option value="software-delivery">Software Delivery</option>
+        <option value="system-integration">System Integration</option>
+        <option value="infrastructure">Infrastructure</option>
+        <option value="data-migration">Data Migration</option>
+        <option value="process-change">Process Change</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Team Size</label>
+      <select id="ts">
+        <option value="">— Select —</option>
+        <option value="1-3">1–3 people</option>
+        <option value="4-8">4–8 people</option>
+        <option value="9-15">9–15 people</option>
+        <option value="15+">15+ people</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Timeline</label>
+      <select id="tl">
+        <option value="">— Select —</option>
+        <option value="under-3">Under 3 months</option>
+        <option value="3-6">3–6 months</option>
+        <option value="6-12">6–12 months</option>
+        <option value="12+">12+ months</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Stakeholder Complexity</label>
+      <select id="sh">
+        <option value="">— Select —</option>
+        <option value="single-team">Single team</option>
+        <option value="multi-dept">Multiple departments</option>
+        <option value="multi-org">Multiple organisations</option>
+        <option value="cross-border">Cross-border</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Technology Stack</label>
+      <select id="tk">
+        <option value="">— Select —</option>
+        <option value="proven">Proven / existing</option>
+        <option value="minor-new">Minor new components</option>
+        <option value="significant">Significant new tech</option>
+        <option value="greenfield">Greenfield / experimental</option>
+      </select>
+    </div>
+
+    <button class="btn" onclick="assess()">Assess Risk →</button>
+  </div>
+
+  <!-- Results -->
+  <div class="panel">
+    <div id="ph" class="placeholder">
+      <div class="ph-icon">◈</div>
+      <div class="ph-text">Select all five parameters<br>and click Assess Risk</div>
+    </div>
+
+    <div id="results" class="results">
+      <div id="overall" class="overall">
+        <div>
+          <div class="ov-label">Overall Risk Level</div>
+          <div id="ov-val" class="ov-value"></div>
+        </div>
+        <div id="ov-score" class="ov-score"></div>
+      </div>
+
+      <div class="sec-eye">Risk by Category</div>
+      <div id="cats"></div>
+
+      <div class="risks-wrap">
+        <div class="sec-eye">Top Identified Risks</div>
+        <div id="risks"></div>
+      </div>
+
+      <div class="matrix-wrap">
+        <div class="sec-eye">Risk Matrix — Likelihood vs Impact</div>
+        <div class="matrix-inner">
+          <div class="y-label">Impact ↑</div>
+          <div class="matrix-box">
+            <div class="matrix-grid" id="matrix">
+              <div class="q q-tl"></div><div class="q q-tr"></div>
+              <div class="q q-bl"></div><div class="q q-br"></div>
+              <div class="ql ql-tl">Monitor</div>
+              <div class="ql ql-tr">Critical</div>
+              <div class="ql ql-bl">Accept</div>
+              <div class="ql ql-br">Manage</div>
+            </div>
+            <div class="x-row">
+              <span class="x-lbl">Low likelihood</span>
+              <span class="x-lbl">High likelihood</span>
+            </div>
+            <div class="legend" id="legend"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note">
+        <strong>Methodology</strong> — Weighted scoring across five PMBOK risk categories. Scores are indicative based on common project patterns. A full risk register should be developed and maintained with your project team.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const W = {
+    pt: {
+      'software-delivery':  { schedule:2, technical:1 },
+      'system-integration': { technical:3, stakeholder:2, schedule:1 },
+      'infrastructure':     { technical:2, budget:1 },
+      'data-migration':     { technical:2, schedule:2, resource:1 },
+      'process-change':     { stakeholder:3, resource:2, schedule:1 },
+    },
+    ts: {
+      '1-3':  { resource:3, schedule:2 },
+      '4-8':  { resource:1 },
+      '9-15': { stakeholder:1, resource:1 },
+      '15+':  { stakeholder:2, resource:2, budget:1 },
+    },
+    tl: {
+      'under-3': { schedule:3, resource:1 },
+      '3-6':     { schedule:1 },
+      '6-12':    { budget:1, stakeholder:1 },
+      '12+':     { stakeholder:2, budget:2, schedule:1 },
+    },
+    sh: {
+      'single-team': {},
+      'multi-dept':  { stakeholder:2, schedule:1 },
+      'multi-org':   { stakeholder:3, schedule:2, budget:1 },
+      'cross-border':{ stakeholder:3, schedule:2, resource:2, budget:1 },
+    },
+    tk: {
+      'proven':      {},
+      'minor-new':   { technical:1 },
+      'significant': { technical:3, schedule:1, resource:1 },
+      'greenfield':  { technical:4, schedule:2, resource:1, budget:1 },
+    },
+  };
+
+  const CATS = {
+    schedule:    { label:'Schedule'    },
+    budget:      { label:'Budget'      },
+    resource:    { label:'Resource'    },
+    technical:   { label:'Technical'  },
+    stakeholder: { label:'Stakeholder'},
+  };
+
+  const DESCS = {
+    schedule: {
+      'software-delivery':  ['Development velocity and scope additions compound under time pressure.',        'Freeze scope at 80% of timeline; run daily stand-ups in final sprint.'],
+      'system-integration': ['Interface testing is hard to compress — defects surface at the last stage.',   'Run integration testing in parallel tracks; never leave it to the final phase.'],
+      'infrastructure':     ['Procurement and environment setup extend critical path unpredictably.',         'Identify long-lead items in week one; start procurement before design is final.'],
+      'data-migration':     ['Data quality issues discovered mid-flight create unplanned remediation work.', 'Run a data quality audit in discovery; build remediation time into the plan.'],
+      'process-change':     ['Adoption resistance extends stabilisation well beyond planned cutover.',        'Define go-live criteria with the sponsor; schedule a formal parallel-run period.'],
+      _: ['Timeline pressure cascades across dependent workstreams.',                                        'Identify the critical path; protect float; set escalation triggers early.'],
+    },
+    budget: {
+      'software-delivery':  ['Scope additions accumulate without change control, eroding contingency fast.',  'Enforce a formal change gate; track approved vs actual scope every week.'],
+      'system-integration': ['Vendor rework and interface failures drive unplanned cost.',                    'Cap T&M vendor exposure contractually; include rework allowance in SLAs.'],
+      'infrastructure':     ['Hardware and licensing costs expand post-approval without visible review.',      'Lock specification before procurement; require written approval for any additions.'],
+      'data-migration':     ['Unplanned cleansing and transformation inflate labour beyond estimate.',        'Baseline data volume and quality before committing to effort figures.'],
+      'process-change':     ['Training and change support costs are routinely underestimated.',               'Cost the change management workstream as a separate, visible budget line.'],
+      _: ['Contingency reserves erode through uncontrolled scope and rework.',                               'Maintain a formal change log; review budget-at-completion forecast monthly.'],
+    },
+    resource: {
+      '1-3':  ['A small team creates key-person dependency — any absence halts the project.',   'Document everything; cross-train; identify backup cover before mobilisation.'],
+      '4-8':  ['BAU conflicts create delivery gaps at the moments of highest pressure.',        'Negotiate protected project time with resource managers; track utilisation weekly.'],
+      '9-15': ['Coordination overhead and role ambiguity reduce effective throughput.',         'Publish a clear RACI; hold structured stand-ups; remove blockers same-day.'],
+      '15+':  ['Large team introduces communication latency and decision bottlenecks.',         'Establish workstream leads; limit decision-making layers to two tiers.'],
+      _: ['Resource constraints risk creating single points of failure in delivery.',           'Map dependencies early; build contingency into all critical-path roles.'],
+    },
+    technical: {
+      'proven':      ['Even proven stacks carry integration risk in new deployment contexts.',       'Run a technical spike; document all environment assumptions before build starts.'],
+      'minor-new':   ['New components introduce unfamiliar failure modes alongside known risks.',    'Prototype new components early; isolate them from the core delivery critical path.'],
+      'significant': ['Significant new technology invalidates early estimates without warning.',     'Time-box exploration; agree a fallback to a proven approach if the spike fails.'],
+      'greenfield':  ['Greenfield technology carries unknown unknowns that early plans cannot see.', 'Apply iterative delivery; release increments early to surface integration risks.'],
+      _: ['Technical complexity introduces estimation uncertainty and late rework.',                 'Invest in upfront design validation; track technical debt as a project metric.'],
+    },
+    stakeholder: {
+      'single-team': ['Even single-team projects risk misalignment on scope and acceptance.',            'Agree documented acceptance criteria before build; demo at each increment.'],
+      'multi-dept':  ['Competing departmental priorities create conflicting requirements and slow sign-off.', 'Assign a single product owner per workstream; map stakeholder interests at initiation.'],
+      'multi-org':   ['Cross-organisation governance adds approval layers and conflicting mandates.',     'Agree governance structure and escalation path at project charter; review monthly.'],
+      'cross-border':['Time zones, regulatory differences, and culture slow every decision.',             'Establish async-first norms; appoint regional deputies with genuine decision authority.'],
+      _: ['Stakeholder misalignment is a leading cause of late-stage scope change.',                    'Conduct a stakeholder map at initiation; test alignment at every phase gate.'],
+    },
+  };
+
+  function getDesc(cat, inp) {
+    const map = DESCS[cat];
+    const key = cat==='resource' ? inp.ts : cat==='technical' ? inp.tk : cat==='stakeholder' ? inp.sh : inp.pt;
+    return map[key] || map._;
+  }
+
+  function compute(inp) {
+    const s = { schedule:2, budget:2, resource:2, technical:2, stakeholder:2 };
+    ['pt','ts','tl','sh','tk'].forEach(f => {
+      const c = (W[f]||{})[inp[f]] || {};
+      Object.entries(c).forEach(([k,v]) => { s[k] = Math.min(10, s[k]+v); });
+    });
+    return s;
+  }
+
+  function rating(avg) {
+    if (avg <= 3.5) return { label:'LOW RISK',      color:'var(--low)',  bg:'var(--lowb)'  };
+    if (avg <= 5.5) return { label:'MEDIUM RISK',   color:'var(--med)',  bg:'var(--medb)'  };
+    if (avg <= 7.5) return { label:'HIGH RISK',     color:'var(--high)', bg:'var(--highb)' };
+    return             { label:'CRITICAL RISK',  color:'var(--crit)', bg:'var(--critb)' };
+  }
+  function catColor(v) {
+    if (v<=3) return 'var(--low)';
+    if (v<=5) return 'var(--med)';
+    if (v<=7) return 'var(--high)';
+    return 'var(--crit)';
+  }
+
+  const DOT_COLORS = ['var(--crit)','var(--high)','var(--med)'];
+
+  function assess() {
+    const inp = { pt:$('pt'), ts:$('ts'), tl:$('tl'), sh:$('sh'), tk:$('tk') };
+    function $(id){ return document.getElementById(id).value; }
+    if (Object.values(inp).some(v=>!v)) { alert('Please select all five parameters.'); return; }
+
+    const scores = compute(inp);
+    const avg = Object.values(scores).reduce((a,b)=>a+b,0)/5;
+    const r = rating(avg);
+
+    // Show results
+    document.getElementById('ph').style.display = 'none';
+    const res = document.getElementById('results');
+    res.classList.remove('show');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>res.classList.add('show')));
+
+    // Overall
+    const ov = document.getElementById('overall');
+    ov.style.cssText = `background:${r.bg};border-color:${r.color};color:${r.color}`;
+    document.getElementById('ov-val').textContent = r.label;
+    document.getElementById('ov-score').innerHTML = avg.toFixed(1)+'<em>/10</em>';
+
+    // Category bars (sorted high→low)
+    const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+    document.getElementById('cats').innerHTML = sorted.map(([k,v])=>`
+      <div class="cat">
+        <div class="cat-row">
+          <span class="cat-name">${CATS[k].label}</span>
+          <span class="cat-num">${v}/10</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" data-w="${v*10}%" style="background:${catColor(v)}"></div>
+        </div>
+      </div>`).join('');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      document.querySelectorAll('.bar-fill').forEach(b=>{ b.style.width=b.dataset.w; });
+    }));
+
+    // Top 3 risks
+    const top3 = sorted.slice(0,3);
+    document.getElementById('risks').innerHTML = top3.map(([k,v],i)=>{
+      const [desc,action] = getDesc(k,inp);
+      const ri = rating(v);
+      return `
+        <div class="risk-item">
+          <div class="risk-head">
+            <span class="risk-tag" style="background:${ri.bg};color:${ri.color}">#${i+1} ${ri.label}</span>
+            <span class="risk-cat-name">${CATS[k].label} Risk</span>
+          </div>
+          <div class="risk-desc">${desc}</div>
+          <div class="risk-action">${action}</div>
+        </div>`;
+    }).join('');
+
+    // Risk matrix
+    const impactBase = { schedule:5.5, budget:4.5, resource:4.5, technical:7, stakeholder:6 };
+    const impactBonus = {
+      schedule:    inp.tl==='under-3'?2.5:inp.tl==='3-6'?1:0,
+      budget:      inp.tl==='12+'?1.5:0,
+      resource:    inp.ts==='1-3'?2.5:0,
+      technical:   inp.tk==='greenfield'?2:inp.tk==='significant'?1:0,
+      stakeholder: inp.sh==='cross-border'?2:inp.sh==='multi-org'?1:0,
+    };
+
+    const m = document.getElementById('matrix');
+    m.querySelectorAll('.dot').forEach(d=>d.remove());
+
+    top3.forEach(([k,v],i)=>{
+      const likelihood = 8 + (v/10)*78;               // left %  8→86
+      const rawImpact = Math.min(10, impactBase[k]+(impactBonus[k]||0));
+      const topPct = 8 + (1-rawImpact/10)*76;         // top %   8→84  (high=low top)
+
+      const dot = document.createElement('div');
+      dot.className = 'dot';
+      dot.style.cssText = `left:${likelihood}%;top:${topPct}%;background:${DOT_COLORS[i]};color:${DOT_COLORS[i]}`;
+      dot.title = `${CATS[k].label} — ${rating(v).label}`;
+      m.appendChild(dot);
+    });
+
+    // Legend
+    document.getElementById('legend').innerHTML = top3.map(([k],i)=>`
+      <div class="leg-item">
+        <div class="leg-dot" style="background:${DOT_COLORS[i]}"></div>
+        <span>${CATS[k].label}</span>
+      </div>`).join('');
+  }
+</script>
